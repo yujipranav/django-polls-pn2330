@@ -7,16 +7,29 @@ services:
   - postgresql
 
 env:
-  - DJANGO_SETTINGS_MODULE=mysite.settings
+  global:
+    - DJANGO_SETTINGS_MODULE=mysite.settings
+    - AWS_DEFAULT_REGION=us-east-1
 
 install:
   - pip install -r requirements.txt
+  - pip install awsebcli
 
 before_script:
   - psql -c 'create database test_db;' -U postgres
 
 script:
   - python manage.py test
+
+deploy:
+  provider: elasticbeanstalk
+  region: us-east-1
+  app: django-polls
+  env: django-polls-env
+  bucket_name: elasticbeanstalk-us-east-1-259779557072
+  on:
+    branch: main
+  skip_cleanup: true
 
 notifications:
   email:
